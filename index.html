@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🐾 Mundo Animal - Gestión Veterinaria</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ========== LOGIN / REGISTRO ========== -->
+  <div id="authContainer" class="auth-container">
+    <div class="auth-box">
+      <h2>🐾 Mundo Animal</h2>
+      <p style="text-align:center; color:#555; margin-bottom:20px;">Gestión Veterinaria</p>
+      <div class="auth-tabs">
+        <button class="tab-btn active" onclick="showAuthTab('login')">Iniciar Sesión</button>
+        <button class="tab-btn" onclick="showAuthTab('register')">Registrarse</button>
+      </div>
+      <form id="loginForm" class="auth-form">
+        <input type="email" id="loginEmail" placeholder="Email" required>
+        <input type="password" id="loginPassword" placeholder="Contraseña" required>
+        <button type="submit">Entrar</button>
+        <p id="authMessage" class="auth-msg"></p>
+      </form>
+      <form id="registerForm" class="auth-form" style="display:none;">
+        <input type="email" id="registerEmail" placeholder="Email" required>
+        <input type="password" id="registerPassword" placeholder="Contraseña (mín 6)" required>
+        <button type="submit">Crear Cuenta</button>
+        <p id="registerMessage" class="auth-msg"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== PANEL PRINCIPAL ========== -->
+  <div id="mainApp" style="display:none;">
+    <!-- Sidebar -->
+    <nav class="sidebar">
+      <h2>🐾 Mundo Animal</h2>
+      <ul>
+        <li onclick="showSection('dashboard')" class="active"><i class="fas fa-chart-pie"></i> Dashboard</li>
+        <li onclick="showSection('owners')"><i class="fas fa-users"></i> Dueños</li>
+        <li onclick="showSection('pets')"><i class="fas fa-dog"></i> Mascotas</li>
+        <li onclick="showSection('appointments')"><i class="fas fa-calendar-check"></i> Citas</li>
+        <li onclick="showSection('medical')"><i class="fas fa-file-medical"></i> Expedientes</li>
+        <li onclick="logout()" style="margin-top: 30px; color: #ff6b6b;"><i class="fas fa-sign-out-alt"></i> Cerrar Sesión</li>
+      </ul>
+      <div style="position:absolute; bottom:20px; left:20px; color:#aaa; font-size:12px;" id="userRoleDisplay"></div>
+    </nav>
+
+    <!-- Contenido -->
+    <main class="main-content">
+      <header>
+        <h1 id="sectionTitle">Dashboard</h1>
+        <button id="actionBtn" class="btn-primary" onclick="openModal()">+ Agregar</button>
+      </header>
+
+      <!-- DASHBOARD -->
+      <div id="dashboardSection" class="section active">
+        <div class="stats-grid">
+          <div class="stat-card"><i class="fas fa-users"></i><h3 id="totalOwners">0</h3><p>Dueños</p></div>
+          <div class="stat-card"><i class="fas fa-paw"></i><h3 id="totalPets">0</h3><p>Mascotas</p></div>
+          <div class="stat-card"><i class="fas fa-clock"></i><h3 id="todayAppointments">0</h3><p>Citas Hoy</p></div>
+          <div class="stat-card"><i class="fas fa-file-medical"></i><h3 id="totalRecords">0</h3><p>Expedientes</p></div>
+        </div>
+        <div style="margin-top: 30px;">
+          <h3>📋 Próximas Citas</h3>
+          <div id="upcomingAppointmentsList"></div>
+        </div>
+        <!-- Notificaciones toast -->
+        <div id="toastContainer" style="position:fixed; top:20px; right:20px; z-index:9999;"></div>
+      </div>
+
+      <!-- DUEÑOS (con buscador) -->
+      <div id="ownersSection" class="section">
+        <div class="search-bar">
+          <input type="text" id="searchOwners" placeholder="🔍 Buscar dueño..." oninput="filterTable('owners')">
+        </div>
+        <table class="table" id="ownersTable">
+          <thead><tr><th>Nombre</th><th>Teléfono</th><th>Email</th><th>Acciones</th></tr></thead>
+          <tbody id="ownersBody"></tbody>
+        </table>
+      </div>
+
+      <!-- MASCOTAS (con buscador) -->
+      <div id="petsSection" class="section">
+        <div class="search-bar">
+          <input type="text" id="searchPets" placeholder="🔍 Buscar mascota..." oninput="filterTable('pets')">
+        </div>
+        <table class="table" id="petsTable">
+          <thead><tr><th>Nombre</th><th>Especie</th><th>Raza</th><th>Dueño</th><th>Acciones</th></tr></thead>
+          <tbody id="petsBody"></tbody>
+        </table>
+      </div>
+
+      <!-- CITAS (con buscador) -->
+      <div id="appointmentsSection" class="section">
+        <div class="search-bar">
+          <input type="text" id="searchAppointments" placeholder="🔍 Buscar cita..." oninput="filterTable('appointments')">
+        </div>
+        <table class="table" id="appointmentsTable">
+          <thead><tr><th>Mascota</th><th>Dueño</th><th>Fecha</th><th>Hora</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody id="appointmentsBody"></tbody>
+        </table>
+      </div>
+
+      <!-- EXPEDIENTES MÉDICOS -->
+      <div id="medicalSection" class="section">
+        <div style="display:flex; gap:15px; flex-wrap:wrap; margin-bottom:20px;">
+          <select id="medicalPetSelect" onchange="loadMedicalRecords()" style="padding:10px; border-radius:8px; border:1px solid #ddd;">
+            <option value="">Seleccionar mascota</option>
+          </select>
+          <button class="btn-primary" onclick="openMedicalModal()">+ Agregar registro</button>
+        </div>
+        <div id="medicalRecordsList"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ========== MODAL GENÉRICO ========== -->
+  <div id="modal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal()">&times;</span>
+      <h2 id="modalTitle">Agregar</h2>
+      <form id="modalForm">
+        <div id="modalFields"></div>
+        <button type="submit" class="btn-primary">Guardar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== MODAL PARA EXPEDIENTE ========== -->
+  <div id="medicalModal" class="modal">
+    <div class="modal-content" style="max-width:600px;">
+      <span class="close" onclick="closeMedicalModal()">&times;</span>
+      <h2 id="medicalModalTitle">Nuevo Registro Médico</h2>
+      <form id="medicalForm">
+        <select id="medPetId" required>
+          <option value="">Seleccionar mascota</option>
+        </select>
+        <input type="date" id="medDate" required>
+        <input type="text" id="medDiagnosis" placeholder="Diagnóstico" required>
+        <input type="text" id="medTreatment" placeholder="Tratamiento">
+        <textarea id="medNotes" placeholder="Notas adicionales"></textarea>
+        <select id="medAppointmentId">
+          <option value="">Vincular a cita (opcional)</option>
+        </select>
+        <button type="submit" class="btn-primary">Guardar Registro</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabaseClient.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
